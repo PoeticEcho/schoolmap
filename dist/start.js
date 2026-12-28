@@ -18,7 +18,10 @@ function randomFeatured(except) {
   return pool.length ? pool[Math.floor(Math.random() * pool.length)] : featured[0];
 }
 function initialHub() {
-  const rank = new URLSearchParams(location.search).get('rank');
+  const params = new URLSearchParams(location.search);
+  const requested = H.get(params.get('hub'));
+  if (requested) return requested;
+  const rank = params.get('rank');
   if (rank && /^\d+$/.test(rank)) {
     const hub = nationwideHubs.find(candidate => candidate.nat === Number(rank));
     if (hub) return hub;
@@ -26,4 +29,7 @@ function initialHub() {
   return randomFeatured();
 }
 $('randomHub').onclick = () => openExplorerHub(randomFeatured(key));
-openExplorerHub(initialHub());
+const schoolId = new URLSearchParams(location.search).get('school');
+const requestedSchool = schoolId && schoolPlaces.find(s => s.id === schoolId);
+if (requestedSchool) selectPlace('school', requestedSchool);
+else openExplorerHub(initialHub());

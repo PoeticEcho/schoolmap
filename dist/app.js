@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const D = JSON.parse($('payload').textContent);
+const D = atlasData;
 const fmt = n => Number(n).toLocaleString('ko-KR');
 const E = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -61,6 +61,11 @@ function renderRanking() {
 function render() {
   $('unselect').disabled = exploring && !focusedApartment;
   renderRanking();
+  const hub = H.get(key) || H.get(townIndex.get(key)?.hub);
+  const target = activeSchool ? {school: activeSchool.id} :
+    focusedApartment ? {hub: nearestCluster(focusedApartment).hub.id} :
+    hub ? {hub: hub.id} : null;
+  $('walkMap').href = 'hakwon.html' + (target ? '?' + new URLSearchParams(target) : '');
   detail();
 }
 

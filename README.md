@@ -6,6 +6,14 @@
 
 [스쿨맵](https://schoolmap-pearl.vercel.app) · [기존 공개 지도](https://hakwon.zap15.chatgpt.site)
 
+## 학원가·지하철 지도
+
+[지하철·도보 지도 열기](https://schoolmap-pearl.vercel.app/hakwon.html)
+
+스쿨맵 상단의 **지하철·도보**를 선택하면 현재 학교 또는 학원가를 중심으로 지도를 엽니다. 아파트는 가장 가까운 학원가로 연결됩니다. 역 이름을 스쿨맵에서 직접 검색해도 됩니다. 새 지도에서는 **범어역 1번 출구**처럼 출구까지 검색할 수 있습니다. 왼쪽 위 **스쿨맵**으로 돌아가면 선택한 학원가나 학교를 다시 열 수 있습니다.
+
+두 지도는 `dist/atlas-data.js`의 순위와 경계, 학교·아파트 대표점, 거리 자료, Leaflet을 공유합니다. `dist/hakwon.html`과 `dist/hakwon/`은 두 번째 지도의 화면과 동작을 담당합니다. 링크에는 `?hub=`, `?school=` 또는 학원가 지도의 `?station=` 뒤에 자료에 있는 ID를 지정합니다. 잘못된 ID는 기본 지도에서 열립니다.
+
 ## 지도 사용법
 
 - **학원가 선택** · 주소에 `?rank=12`처럼 전국 학원가 순위를 붙이면 해당 학원가가 먼저 열립니다. 주소에 순위가 없거나 해당 순위가 없으면 상위 30개 학원가 중 한 곳이 무작위로 열립니다. 공동 순위에서는 학원가 ID 순으로 첫 번째 거점을 엽니다. 초록색 밀집 경계에서 300m·500m·1km 이내로 확장한 학군지를 선택할 수 있습니다. 자유 탐색에서는 지도 위 경계를 눌러 해당 학원가를 엽니다.
@@ -45,7 +53,7 @@ python3 -m http.server 8000 --directory dist
 
 | 경로 | 내용 |
 | --- | --- |
-| `dist/index.html` | 화면 구조, 메타데이터 및 학원가 데이터 |
+| `dist/index.html` | 화면 구조와 메타데이터 |
 | `dist/app.js`, `dist/start.js`, `dist/search.js` | 순위, 초기 화면 및 장소 검색 |
 | `dist/map.js`, `dist/school.js`, `dist/explore.js` | 지도 표시, 학교 반경, 자유 탐색 및 도보 경로 조회 |
 | `dist/clusters.js`, `dist/cluster-data.js` | 학교 중심 방향별 학원 수와 단지별 최단 학원가 거리 |
@@ -81,3 +89,31 @@ Leaflet과 Leaflet MarkerCluster의 라이선스를 동봉했습니다. [Leaflet
 ```sh
 python3 scripts/import-school-details.py /path/to/exports --year 2026
 ```
+
+## 지하철과 보행 거리 자료
+
+
+- 아파트의 직선거리는 각 학원가 경계까지의 거리를 1m 단위로 표시합니다. 도보 거리는 1km 초과일 때 0.1km 단위, 그 이하일 때 10m 단위로 버림합니다. 추정 시간은 원래 도보 거리에서 분당 75m로 계산합니다. 학원가 경계에 처음 닿는 지점까지 경로를 표시합니다.
+- 역 검색은 역 중심과 번호가 확인된 출구를 표시합니다. 역 중심 또는 출구 중 학원가 경계에 가장 가까운 지점의 직선거리가 1km 이내인 학원가를 연결합니다.
+- 역 위치는 [국가철도공단 전국도시철도역사정보표준데이터](https://www.data.go.kr/data/15013205/standard.do) [2026.06.30 파일](https://data.kric.go.kr/rips/M_01_01/detail.do?id=32)을 가공했습니다. 출구는 [행정안전부 주소정보를 기반으로 한 Esri Korea 레이어](https://portal.esrikr.com/arcgis/rest/services/Hosted/MOIS_KR_Subway/FeatureServer/0)를 이용했습니다. 해당 출구 레이어의 원자료 기준일은 2026.04.30입니다.
+- 일부 출구는 [OpenStreetMap](https://www.openstreetmap.org/copyright)에서 2026.12.28에 확인한 데이터를 사용했습니다. 이 출구 데이터는 ODbL이 적용되는 별도 파일인 `dist/subway-osm-exits.js`에 있습니다. 출구 자료에 좌표가 없거나 위치·번호를 대조하기 어려운 경우 일부 출구가 빠질 수 있습니다.
+
+### 지하철 데이터 갱신
+
+국가철도공단 XLSX와 출구 GeoJSON, Overpass JSON을 준비한 후 `openpyxl`이 설치된 Python에서 실행합니다.
+
+```sh
+python3 scripts/build_subway_data.py kric.xlsx osm.json mois-*.geojson
+```
+
+Esri 레이어의 `query`에서 `where=1=1`, `outSR=4326`, `f=geojson`, `outFields=stn_cd,stn_nm,entrc_no`, `orderByFields=objectid`를 사용해 레코드 한도에 맞춰 내려받습니다. OpenStreetMap 쿼리는 다음과 같습니다.
+
+```text
+[out:json][timeout:40];
+node["railway"="subway_entrance"]["ref"](33,124,39,132);
+out body;
+```
+
+## 회귀 검사
+
+저장소 루트에서 Node.js 22 이상으로 `node --test tests/schoolmap.test.cjs`를 실행합니다.

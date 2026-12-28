@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="layers" viewBox="0 0 24 24">
+    <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>
+  </symbol>
+  <symbol id="ranking" viewBox="0 0 24 24">
+    <path d="M3 20h18M5 20v-6h4v6m1 0V5h4v15m1 0v-9h4v9"/>
+  </symbol>
+  <symbol id="info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 11v5m0-8h.01"/>
+  </symbol>
+  <symbol id="compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>
+  </symbol>
+  <symbol id="data" viewBox="0 0 24 24">
+    <ellipse cx="12" cy="5.5" rx="7" ry="2.5"/>
+    <path d="M5 5.5v13a7 2.5 0 0 0 14 0v-13M5 12a7 2.5 0 0 0 14 0"/>
+  </symbol>
+</svg>

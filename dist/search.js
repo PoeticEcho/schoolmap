@@ -2,7 +2,7 @@ const searchBox = $('search'), suggestions = $('placeResults'), searchPopover = 
 let searchType = 'all', choices = [], highlighted = -1, searchFrame, renderedQuery, renderedType, previousMatch;
 const searchIndex = {};
 const koreanOrder = new Intl.Collator('ko').compare;
-const kinds = {school: '학교', hub: '학원가', town: '동네', apartment: '아파트'};
+const kinds = {school: '학교', hub: '학원가', town: '동네', apartment: '아파트', station: '지하철역'};
 const locationIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const initials = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const normalize = value => value.normalize('NFC').toLowerCase().replace(/[\s·.,()\-]/g, '');
@@ -24,6 +24,8 @@ function searchEntry(type, place, name, area, aliases = []) {
 }
 
 const searchSources = {
+  station: {rows: subwayStations, build: station => searchEntry('station', station, station.name,
+    [station.region, ...station.lines].join(' · '), station.aliases)},
   town: {rows: D.towns, build: town => searchEntry('town', town, town.d, town.id)},
   hub: {rows: D.hubs, build: hub => searchEntry('hub', hub, hub.name, hub.town + ' ' + hub.road,
     [hub.name.split(' · ')[0], hub.road])},
@@ -281,7 +283,7 @@ function showPlaces() {
   const recent = !raw && choices.length > 0;
   $('recentSearchHeader').hidden = !recent;
   suggestions.setAttribute('aria-label', recent ? '최근 검색' : '검색 결과');
-  const icons = {town: locationIcon, hub: locationIcon, school: placeSymbol('school'), apartment: placeSymbol('apartment')};
+  const icons = {station: locationIcon, town: locationIcon, hub: locationIcon, school: placeSymbol('school'), apartment: placeSymbol('apartment')};
   suggestions.innerHTML = choices.map((entry, index) => {
     const area = entry.type === 'apartment' ? '인근 학원가 · ' + entry.area : entry.area;
     const label = entry.type === 'school' ? entry.place.level : kinds[entry.type];
@@ -298,6 +300,11 @@ function showPlaces() {
 }
 
 function selectPlace(type, place) {
+  if (type === 'station') {
+    hidePlaces();
+    location.assign('hakwon.html?station=' + encodeURIComponent(place.id));
+    return;
+  }
   if (type === 'hub') {
     openExplorerHub(place);
   } else {

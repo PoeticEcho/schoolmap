@@ -1,0 +1,133 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="hakwon/map.css"><link rel="stylesheet" href="hakwon/hud.css"><script src="vendor/leaflet.js"></script><title>전국 학원가 TOP 30</title>
+<meta name="description" content="상위 30개 학원가로 시작해 전국 학원가 순위와 주변 학교·아파트 분포를 지도에서 비교해 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://schoolmap-pearl.vercel.app/hakwon.html">
+<meta property="og:title" content="전국 학원가 TOP 30">
+<meta property="og:description" content="상위 30개 학원가로 시작해 전국 학원가 순위와 주변 학교·아파트 분포를 지도에서 비교해 보세요.">
+<meta property="og:image" content="https://schoolmap-pearl.vercel.app/hakwon/assets/og-top30.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="전국 학원가 TOP 30. 학원가 경계와 학교 중심 거리 범위를 그린 지도 개념도">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="전국 학원가 TOP 30">
+<meta name="twitter:description" content="상위 30개 학원가로 시작해 전국 학원가 순위와 주변 학교·아파트 분포를 지도에서 비교해 보세요.">
+<meta name="twitter:image" content="https://schoolmap-pearl.vercel.app/hakwon/assets/og-top30.jpg">
+<meta name="twitter:image:alt" content="전국 학원가 TOP 30. 학원가 경계와 학교 중심 거리 범위를 그린 지도 개념도">
+<link rel="icon" href="hakwon/favicon.ico" sizes="any">
+<link rel="icon" href="hakwon/assets/favicon-top30.png" type="image/png" sizes="64x64">
+</head>
+<body>
+<div class="app-shell" id="appShell">
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="brand">
+      <a id="schoolMap" href="./" aria-label="스쿨맵으로 돌아가기">‹ 스쿨맵</a>
+      <img class="app-icon" width="34" height="34" src="hakwon/assets/favicon-top30.png" alt="">
+      <h1>학원가·지하철</h1>
+    </div>
+    <div class="searchbox">
+      <span class="search-icon" aria-hidden="true"></span>
+      <input id="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="placeResults" autocomplete="off" type="search" aria-label="동네, 학원가, 학교, 도로 또는 지하철역 검색" placeholder="역·학교·학원가 검색">
+      <div id="placeResults" role="listbox" aria-label="검색 제안" hidden></div>
+    </div>
+    <div class="app-actions">
+      <button id="legendToggle" type="button" aria-label="범례 표시" title="범례" aria-expanded="false" aria-controls="legendPanel"><svg aria-hidden="true"><use href="hakwon/assets/hud-icons.svg#layers"/></svg><span>범례</span></button>
+      <button id="rankToggle" type="button" aria-label="학원가 TOP 30 순위" title="순위" aria-expanded="false" aria-controls="ranking"><svg aria-hidden="true"><use href="hakwon/assets/hud-icons.svg#ranking"/></svg><span>순위</span></button>
+      <button id="infoToggle" type="button" aria-label="장소 정보 표시" title="장소 정보" aria-pressed="false" aria-controls="selectionInfo"><svg aria-hidden="true"><use href="hakwon/assets/hud-icons.svg#info"/></svg><span>정보</span></button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="grid">
+    <aside class="card" id="ranking" aria-labelledby="heading" hidden>
+      <button class="panel-close" id="rankClose" type="button" aria-label="순위 목록 닫기">×</button>
+      <div class="ranking-header">
+        <div id="scope" class="eyebrow"></div>
+        <h2 id="heading"></h2>
+        <div class="dim" id="meta"></div>
+        <nav class="toolbar" aria-label="순위 종류"><button data-mode="hubs">학원가</button><button data-mode="towns">동별</button><button data-mode="history">2022 대조</button></nav>
+        <div class="filters">
+          <select id="province" aria-label="시도"></select>
+          <select id="city" aria-label="도시"></select>
+          <select id="refFilter" aria-label="참조 자료"><option value="">전체 지역</option><option value="blog">블로그 언급 지역</option><option value="old">2022 상위 30 지역</option></select>
+        </div>
+      </div>
+      <div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+      <button class="more" id="more">다음 60개</button>
+    </aside>
+    <section class="workspace" aria-label="지도 분석">
+      <button id="unselect" type="button" title="자유 탐색" aria-label="자유 탐색으로" hidden><svg aria-hidden="true"><use href="hakwon/assets/hud-icons.svg#compass"/></svg><span>자유 탐색</span></button>
+      <div id="legendPanel" class="hud-surface" hidden>
+        <h3>지도 범례</h3>
+        <div id="legendItems"></div>
+        <button id="methodToggle" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="hakwon/assets/hud-icons.svg#data"/></svg>데이터 기준</button>
+      </div>
+      <div id="detail"></div>
+    </section>
+  </div>
+<dialog class="method" id="method" aria-labelledby="methodHeading">
+  <form method="dialog"><button class="panel-close" aria-label="데이터 기준 닫기">×</button></form>
+  <h2 id="methodHeading">순위와 거리 계산 기준</h2><p id="quality"></p><p>학원은 전 분야 개원 등록 학원 수입니다. 교습소는 따로 표시합니다. 동별 순위는 법정동·읍·면 전체에 등록된 학원 수, 학원가 순위는 밀집 경계 안의 학원 수로 계산합니다. 서울·광역시·세종은 도시 전체, 도 지역은 시·군 전체가 도시 순위의 범위입니다. 같은 학원 수는 공동 순위이며 검색해도 기존 순위를 유지합니다.</p><p>반경 100m에 학원 20곳 이상과 학원 주소 위치 4개 이상이 모인 지점을 찾아 인접한 지점끼리 묶었습니다. 건물에 등록된 각 학원은 하나씩 셉니다. 도로 횡단, 보행로, 단지 출입구는 전국 경계 검수 전입니다. 학교의 방향별 학원 수는 선택한 반경 안에서 밀집 학원가에 속한 등록 학원을 8방위별로 집계합니다. 단지의 최단 직선거리는 전국 학원가 경계까지 비교한 값으로, 단지 대표점이 영역 안이면 0m입니다. 지도는 거점 경계와 선택한 거리의 직선 확장 범위를 표시합니다. 단지 주소 대표점과 학교 대표점을 이용하며 학교 위치와 배정 정보는 구분됩니다. 2022 원표의 시설 포함 범위가 확인되지 않아 연도별 증감률은 표시하지 않습니다.</p><p>지하철역은 <a href="https://www.data.go.kr/data/15013205/standard.do">국가철도공단 역사정보</a>, 출구는 <a href="https://portal.esrikr.com/arcgis/rest/services/Hosted/MOIS_KR_Subway/FeatureServer">행정안전부 주소정보 기반 출구 데이터</a>와 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>으로 표시합니다. 자료에 좌표가 빠진 출구는 지도에 표시되지 않을 수 있습니다. 역 중심과 공개 출구 중 학원가 경계까지 가장 짧은 직선거리가 1km 이내인 곳을 연결합니다. 도보 시간은 분당 75m로 추정합니다. 경로를 조회하면 출발지와 목적지 좌표가 외부 도보 길찾기 서비스(routing.openstreetmap.de)에 전달됩니다.</p>
+<p><a href="https://open.neis.go.kr/portal/data/service/selectServicePage.do?infId=OPEN19220231012134453534385&infSeq=3">나이스</a> · <a href="https://www.data.go.kr/data/15083033/fileData.do">상가 좌표</a> · <a href="https://www.data.go.kr/data/15106861/fileData.do">공동주택 식별정보</a> · <a href="https://www.data.go.kr/data/15021148/standard.do">전국 초중등학교</a> · <a href="https://m.blog.naver.com/mortar81m/223206063179">빌부의 지역별 학원가</a> · 2022년 참고 순위표</p></dialog></main>
+</div>
+<script src="atlas-data.js"></script>
+<script>
+const $=id=>document.getElementById(id),D=atlasData,fmt=n=>Number(n).toLocaleString('ko-KR'),E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),H=new Map(D.hubs.map(g=>[g.id,g]));const townIndex=new Map(D.towns.map(r=>[r.id,r]));let mode='hubs',shown=60,key='',distance=1000,results=[];
+function options(data,text){return '<option value="">'+text+'</option>'+[...new Set(data)].sort().map(s=>'<option>'+E(s)+'</option>').join('')}
+$('province').innerHTML=options(D.towns.map(r=>r.p),'전국 · 모든 시도');
+function updateCities(){const p=$('province').value;const el=$('city');el.innerHTML=options(D.towns.filter(r=>r.p===p).map(r=>r.c),'도시 전체');el.disabled=!p||el.options.length<3;if(p&&el.options.length===2)el.selectedIndex=1}
+function render(){$('unselect').hidden=exploring;const p=$('province').value,c=$('city').value,q=(activeSchool||activeStation)?'':$('search').value.replace(/\s/g,'');const isHub=mode==='hubs',old=mode==='history';$('refFilter').disabled=old;const ref=old?'':$('refFilter').value;document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode))});results=(isHub?D.hubs:D.towns).filter(r=>(!old||r.old)&&(!p||p===r.p)&&(!c||c===r.c)&&(!ref||(isHub?r.parts.some(t=>townIndex.get(t)?.[ref]):r[ref]))&&[r.id,r.town,r.name,r.road,...(r.parts||[])].join('').replace(/\s/g,'').includes(q)).sort((a,b)=>(old?a.old-b.old:a.nat-b.nat)||a.id.localeCompare(b.id,'ko'));if(exploring)key='';else if(!results.some(r=>r.id===key))key=results[0]?.id||'';
+$('scope').textContent=[p||'전국',c&&c!==p?c:''].filter(Boolean).join(' › ');$('heading').textContent=old?'2022 상위 지역의 현재 순위':isHub?'밀집 학원가 순위':'법정동·읍·면 순위';$('meta').textContent=fmt(results.length)+(isHub?'개 거점':'개 동네')+' · '+(old?'2022년 원표 순서':'등록 학원 수 기준');
+$('head').innerHTML='<tr>'+(old?['2022','동네','당시 수','현재 수','전국','도시']:['전국',isHub?'학원가':'동네','도시','학원','교습소']).map(v=>'<th>'+v+'</th>').join('')+'</tr>';
+$('rows').innerHTML=results.slice(0,shown).map((r,i)=>'<tr class="'+(r.id===key?'sel':'')+'"><td>'+(old?r.old:r.nat)+'</td><td><button data-i="'+i+'">'+E(isHub?r.name:r.d)+'</button><small>'+E(isHub?r.town:r.id)+'</small></td>'+(old?'<td>'+fmt(r.oldn)+'</td><td>'+fmt(r.n)+'</td><td>'+r.nat+'</td><td>'+r.city+'</td>':'<td>'+r.city+'</td><td>'+fmt(r.n)+'</td><td>'+fmt(r.t)+'</td>')+'</tr>').join('');$('more').hidden=results.length<=shown;detail()}
+function detail(){
+  const selectedHub = H.get(key) || H.get(townIndex.get(key)?.hub);
+  const target = activeSchool ? {school: activeSchool.id} :
+    !exploring && !activeStation && selectedHub ? {hub: selectedHub.id} : null;
+  $('schoolMap').href = target ? './?' + new URLSearchParams(target) : './';
+  $('unselect').hidden=exploring;if(exploring){syncSelection(null);showExplorer();return;}clearMap();if(activeStation){showStation();return;}if(activeSchool){showSchool();return;}const r=results.find(r=>r.id===key);if(!r){$('detail').innerHTML='<p class="empty-panel hud-notice">조건에 맞는 지역이 없습니다.</p>';syncSelection(null);mountContextMap();return}const isHub=mode==='hubs',g=isHub?r:H.get(r.hub);let html='<div id="selectionInfo" class="selection-hud is-collapsed" aria-hidden="true"><div class="panelhead"><div class="eyebrow">'+E(isHub?r.town:r.id)+'</div><h2>'+E(isHub?r.name:r.d+' 전체')+'</h2><div class="dim">'+(isHub?'대표 도로 '+E(r.road):'학원 좌표 연결 '+fmt(r.m)+'곳')+'</div></div>';
+const metrics=[
+  ['등록 학원',fmt(r.n),'곳'],
+  ['교습소',fmt(r.t),'곳'],
+  ['전국 순위',fmt(r.nat),'위'],
+  [r.c+' 순위',fmt(r.city),'위']
+];
+html+=metricCards(metrics);
+if(!isHub){
+  if(r.old)html+='<span class="chip">2022 원표 '+r.old+'위 · '+fmt(r.oldn)+'곳</span>';
+  if(r.blog)html+='<span class="chip">참고 글 '+E(r.blog)+'</span>';
+  if(g)html+='<p class="map-context">대표 학원가 <strong>'+E(g.name)+'</strong> · 학원 '+fmt(g.n)+'곳</p>';
+}
+html+='</div>';
+if(g){
+  const report=g.parts.includes('대구 수성구 범어동')?'<p class="dim"><a href="beomeo.pdf">범어 보행망 시범 지도 보기</a> · 기존 범어 시범 경계 기준</p>':'';
+  html+=map(g, '', '<p class="map-context dim">학원가 포함 지역 · '+E(g.parts.join(' · '))+'</p>'+report);
+}else{
+  html+='<p class="empty-panel hud-notice">이 동에서 밀집 기준을 충족한 거점이 확인되지 않았습니다.</p>';
+}
+$('detail').innerHTML=html;syncSelection(mode+'/'+r.id);if(g)mountMap(g);else mountContextMap()}
+document.querySelector('nav').onclick=e=>{if(e.target.dataset.mode){leavePlace();hidePlaces();mode=e.target.dataset.mode;shown=60;key='';render()}};$('rows').onclick=e=>{let b=e.target.closest('[data-i]');if(!b)return;exploring=false;leavePlace();hidePlaces();key=results[+b.dataset.i].id;render();setRanking(false)};$('more').onclick=()=>{shown+=60;render()};$('province').onchange=()=>{leavePlace();hidePlaces();updateCities();shown=60;render()};$('refFilter').onchange=$('city').onchange=()=>{leavePlace();hidePlaces();shown=60;render()};const st=D.stats;$('quality').textContent='전국 학원 '+fmt(st.allac)+'곳 중 '+fmt(st.located)+'곳의 동네를 확인했고 '+fmt(st.placed)+'곳에 좌표를 연결했습니다. 아파트는 원천 '+fmt(st.totalapt)+'개 단지 중 '+fmt(st.apt)+'개의 주소 좌표를 연결했습니다. 2026년 사용승인 단지는 K-apt의 승인일·좌표와 단지 상세 분류를 대조하여 학원가 1km 이내 '+st.new2026+'곳을 추가했습니다. 주상복합은 유형을 함께 표시합니다.';
+</script>
+<script src="places.js"></script>
+<script src="hakwon/map.js"></script>
+<script src="cluster-data.js"></script>
+<script src="hakwon/clusters.js"></script>
+<script src="hakwon/school.js"></script>
+<script src="hakwon/explore.js"></script>
+<script src="subway-data.js"></script>
+<script src="subway-osm-exits.js"></script>
+<script src="hakwon/subway.js"></script>
+<script src="hakwon/hud.js"></script>
+<script src="hakwon/viewport.js"></script>
+<script>
+updateCities();
+const featured=D.hubs.slice().sort((a,b)=>a.nat-b.nat||a.id.localeCompare(b.id)).slice(0,30);
+const params = new URLSearchParams(location.search);
+const initialStation = subwayStations.find(s=>s.id===params.get('station'));
+const initialSchool = params.has('school') && schoolPlaces.find(s=>s.id===params.get('school'));
+if (initialStation) selectStation(initialStation);
+else if (initialSchool) selectPlace(initialSchool);
+else openExplorerHub(H.get(params.get('hub')) || featured[Math.floor(Math.random()*featured.length)]);
+</script></body></html>
