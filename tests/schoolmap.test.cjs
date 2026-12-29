@@ -89,3 +89,15 @@ test('Curve entry, distance thresholds and invalid station fallback',()=>{
   assert.equal(map('walkingDistance(1199)'),'1.1km');
   assert.ok(load('hakwon.html','?station=invalid')('featured.some(h=>h.id===key)'));
 });
+
+test('Ranking and place details share one overlay without losing the selected hub', () => {
+  const run = load('index.html', '?rank=1');
+  const link = run("$('walkMap').href");
+  run("$('rankToggle').onclick()");
+  assert.equal(run("$('detail').hidden && !$('ranking').hidden"), true);
+  run("$('detailToggle').onclick()");
+  assert.equal(run("!$('detail').hidden && $('ranking').hidden"), true);
+  run("$('detailToggle').onclick()");
+  assert.equal(run("$('detail').hidden && $('ranking').hidden"), true);
+  assert.equal(run("$('walkMap').href"), link);
+});

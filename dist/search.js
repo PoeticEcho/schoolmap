@@ -321,7 +321,7 @@ function selectPlace(type, place) {
       exploring = true;
     }
     render();
-    if (isCompact()) setRanking(false);
+    setRanking(false);
   }
   searchBox.value = type === 'apartment' ? place[0] : place.name || place.d;
   if ($('placeSearch').contains(document.activeElement)) document.activeElement.blur();

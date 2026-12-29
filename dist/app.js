@@ -130,8 +130,8 @@ $('rows').addEventListener('click', event => {
   leavePlace();
   key = results[Number(button.dataset.i)].id;
   render();
+  setRanking(false);
   if (isCompact()) {
-    setRanking(false);
     window.scrollTo(0, 0);
     $('rankToggle').focus({preventScroll: true});
   }

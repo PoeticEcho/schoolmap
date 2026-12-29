@@ -1,16 +1,39 @@
 const compactLayout = matchMedia('(max-width: 900px)');
 const isCompact = () => compactLayout.matches;
+function setDetail(open) {
+  if (open) setRanking(false);
+  $('detail').hidden = !open;
+  $('detailToggle').setAttribute('aria-expanded', String(open));
+  $('detailAction').textContent = open ? '접기' : '상세 보기';
+}
 function setRanking(open) {
+  if (open) setDetail(false);
   $('ranking').hidden = !open;
   $('rankToggle').setAttribute('aria-expanded', String(open));
 }
-$('rankToggle').onclick = () => {
-  const open = $('ranking').hidden;
-  setRanking(open);
-  if (open) $('ranking').scrollIntoView({block: 'nearest'});
-};
-compactLayout.addEventListener('change', () => setRanking(!isCompact()));
-setRanking(!isCompact());
+$('rankToggle').onclick = () => setRanking($('ranking').hidden);
+$('detailToggle').onclick = () => setDetail($('detail').hidden);
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !$('searchPopover').hidden || event.target === $('search')) return;
+  if (!$('ranking').hidden) {
+    setRanking(false);
+    $('rankToggle').focus();
+  } else if (!$('detail').hidden) {
+    setDetail(false);
+    $('detailToggle').focus();
+  }
+});
+function resetPanels() {
+  setRanking(false);
+  setDetail(!isCompact());
+}
+compactLayout.addEventListener('change', resetPanels);
+resetPanels();
+if (typeof MutationObserver !== 'undefined') {
+  new MutationObserver(() => {
+    $('placeTitle').textContent = $('detail').querySelector('h2')?.textContent || '선택 지역';
+  }).observe($('detail'), {childList:true, subtree:true});
+}
 updateCities();
 
 function randomFeatured(except) {

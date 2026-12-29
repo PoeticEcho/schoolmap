@@ -4,7 +4,16 @@ const latLng=p=>[p[1],p[0]];
 const hubRangeRequests = new Map();
 const rangeLabel = meters => meters === 1000 ? '1km' : meters + 'm';
 const areaRanges = [300, 500, 1000];
-const mapPadding = {paddingTopLeft: [20, 64], paddingBottomRight: [20, 26], maxZoom: 17, animate: false};
+const mapPadding = {
+  paddingTopLeft: [20, 64],
+  get paddingBottomRight() {
+    if (isCompact()) return [20, Math.min(132, window.innerHeight * .2)];
+    const panel = $('detail').hidden && $('ranking').hidden ? 0 : $('detailToggle').offsetWidth;
+    return [panel + 28, 80];
+  },
+  maxZoom: 17,
+  animate: false
+};
 
 function stopRoute() {
   serial++;
@@ -90,7 +99,7 @@ function newStreetMap() {
   rangePane.style.zIndex = 390;
   rangePane.style.pointerEvents = 'none';
   m.createPane('academyArea').style.zIndex = 420;
-  L.control.zoom({position: 'bottomright'}).addTo(m);
+  L.control.zoom({position: 'bottomleft'}).addTo(m);
   addStreetTiles(m);
   if (typeof ResizeObserver === 'function') {
     const resize = new ResizeObserver(() => m.invalidateSize({debounceMoveend: true}));

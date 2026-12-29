@@ -286,44 +286,16 @@ tr.sel { background: var(--mint); }
   .map-toolbar button { padding-inline: 6px; }
 }
 @media (width > 900px) {
-  body {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-  }
-  .site-header-inner { max-width: none; padding: 12px clamp(16px, 2vw, 32px); }
-  .layout {
-    width: 100%;
-    max-width: none;
-    min-height: 0;
-    margin: 0;
-    padding: 14px clamp(16px, 2vw, 32px) 8px;
-    grid-template-columns: minmax(0, 1fr) clamp(330px, 25vw, 460px);
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 8px 16px;
-    align-items: stretch;
-  }
-  .atlas { position: relative; top: auto; min-height: 0; }
-  #mapPanel { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
-  .map-canvas { min-height: 0; }
-  #street { height: 100%; }
-  .sidebar { min-height: 0; grid-template-rows: fit-content(50%) minmax(0, 1fr); gap: 12px; }
   #detail, #ranking, .method-copy {
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
-  #ranking { display: flex; flex-direction: column; }
-  #ranking > :not(.rank-scroll) { flex: none; }
   .ranking-header { margin-bottom: 8px; }
   #ranking .filters { margin-block: 6px; }
   #ranking th, #ranking td { padding-block: 3px; }
   #ranking .more { min-height: 32px; }
-  .rank-scroll { flex: 1 0 0; min-height: min(82px, 12dvh); max-height: none; }
-  .method { position: relative; z-index: 700; }
   .method summary { width: fit-content; padding: 4px 0; }
   .method-copy {
     position: absolute;
@@ -338,28 +310,16 @@ tr.sel { background: var(--mint); }
   }
 }
 @media (max-width: 900px) {
-  .site-header-inner { grid-template-columns: 1fr auto; padding: 10px 14px 12px; gap: 9px; }
-  .brand img { width: 38px; height: 38px; }
-  .brand h1 { font-size: 26px; }
   .rank-toggle { display: inline-flex; grid-column: 2; grid-row: 1; }
   .searchbox { grid-column: 1 / -1; }
   .searchfield input { font-size: 16px; }
-  .layout { display: block; padding: 10px 10px 20px; }
-  .atlas { position: relative; top: auto; margin-bottom: 10px; border-radius: 15px; }
-  .map-canvas { border-radius: 14px 14px 0 0; }
-  #street { height: clamp(320px, 54dvh, 560px); }
   .maplegend { gap: 5px 9px; padding: 6px 8px; font-size: 11px; }
-  .sidebar { gap: 10px; }
   .card { padding: 14px; border-radius: 15px; }
-  .method { margin: 8px 4px 0; }
 }
 @media (max-width: 365px) {
   .maplegend { gap: 4px 7px; }
   .range-key { margin-left: 0; }
   .search-types button { padding-inline: 8px; }
-}
-@media (max-width: 900px) and (orientation: landscape) {
-  #street { height: clamp(300px, 72dvh, 560px); }
 }
 
 .map-switch {
@@ -379,4 +339,97 @@ tr.sel { background: var(--mint); }
   .brand { gap: 5px; }
   .brand h1 { font-size: 22px; }
   .brand img { width: 32px; height: 32px; }
+}
+
+/* Keep Leaflet mounted while floating panels open and close. */
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.site-header-inner {
+  max-width: none;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  padding: 7px 14px;
+  gap: 12px;
+}
+.brand img { width: 36px; height: 36px; }
+.brand h1 { font-size: 24px; }
+.searchfield { padding-block: 2px; }
+.searchfield input, .searchfield button { height: 36px; min-height: 36px; }
+.rank-toggle { display: inline-flex; }
+.layout {
+  --panel: clamp(320px, 26vw, 410px);
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.atlas { position: absolute; inset: 0; margin: 0; border: none; border-radius: 0; box-shadow: none; }
+#mapPanel, .map-canvas, #street { display: block; height: 100%; border-radius: 0; }
+.maplegend, #detailToggle, .method {
+  position: absolute;
+  z-index: 710;
+  background: var(--paper);
+  box-shadow: 0 2px 12px #163d3026;
+  border-radius: 12px;
+}
+.maplegend { left: 10px; bottom: 24px; max-width: calc(100% - var(--panel) - 40px); }
+.leaflet-bottom.leaflet-left { bottom: 86px; }
+.method { left: 10px; bottom: 2px; margin: 0; padding: 0 8px; font-size: 11px; }
+.method summary { padding: 1px 0; }
+.method-copy { width: min(670px, calc(100vw - 24px)); }
+#detailToggle, .sidebar { position: absolute; right: 12px; width: var(--panel); }
+#detailToggle {
+  top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+#placeTitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#detailAction { flex: none; font-size: 13px; color: var(--green); }
+.sidebar { top: 60px; bottom: 24px; display: block; z-index: 720; pointer-events: none; }
+.sidebar > .card { pointer-events: auto; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
+#ranking { display: flex; flex-direction: column; height: 100%; }
+#ranking > :not(.rank-scroll) { flex: none; }
+.rank-scroll { flex: 1; min-height: 90px; max-height: none; }
+@media (max-width: 900px) {
+  .site-header-inner { grid-template-columns: minmax(0,1fr) auto auto; padding: 5px 9px; gap: 5px 8px; }
+  .brand img { width: 30px; height: 30px; }
+  .brand h1 { font-size: 21px; }
+  .map-switch, .rank-toggle { min-height: 34px; font-size: 13px; padding-inline: 8px; }
+  .layout { --panel: min(420px, 100% - 16px); }
+  #detailToggle, .sidebar { right: 8px; }
+  #detailToggle { top: auto; bottom: 24px; }
+  .sidebar { top: auto; bottom: 74px; height: min(55%, 480px); }
+  .maplegend { left: auto; right: 8px; bottom: 74px; min-height: 34px; max-width: var(--panel); }
+  .leaflet-bottom.leaflet-left { bottom: 128px; }
+  .method { left: 5px; }
+  .method-copy {
+    position: absolute;
+    bottom: 24px;
+    left: 0;
+    padding: 12px;
+    background: var(--paper);
+    border-radius: 12px;
+    max-height: 55dvh;
+    overflow: auto;
+  }
+}
+@media (max-height: 530px) and (min-width: 570px) and (max-width: 900px) {
+  .site-header-inner { grid-template-columns: auto minmax(0,1fr) auto auto; }
+  .searchbox { grid-area: 1 / 2; }
+  .map-switch { grid-column: 3; }
+  .rank-toggle { grid-column: 4; }
+  .leaflet-bottom.leaflet-left { bottom: 28px; }
 }

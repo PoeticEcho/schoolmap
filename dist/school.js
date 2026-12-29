@@ -43,6 +43,7 @@ function schoolDisclosures(province) {
 
 function viewSchoolProfile(school) {
   if (activeSchool?.id !== school.id) selectPlace('school', school);
+  setDetail(true);
   const title = $('schoolProfileTitle');
   title?.scrollIntoView({block: 'start'});
   title?.focus({preventScroll: true});

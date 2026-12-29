@@ -17,7 +17,7 @@ function enterExplorer() {
   leavePlace();
   exploring = true;
   render();
-  if (isCompact()) setRanking(false);
+  setRanking(false);
 }
 $('unselect').onclick = enterExplorer;
 
@@ -37,7 +37,7 @@ function openExplorerHub(hub) {
   distance = 1000;
   key = hub.id;
   render();
-  if (isCompact()) setRanking(false);
+  setRanking(false);
 }
 
 function mountTownMap(town) {
